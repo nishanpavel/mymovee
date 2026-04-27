@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Details — MovieHub</title>
+  <meta name="description" content="View movie details, synopsis, and more on MovieHub.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #10B981; --primary-dark: #059669;
+      --bg: #0a0a0f; --bg-card: #16161f; --bg-surface: #111118;
+      --text: #EAEAF0; --text-light: #8B8B9E; --text-muted: #5C5C72;
+      --border: #2a2a3a; --shadow: 0 4px 24px rgba(0,0,0,0.4);
+      --radius: 16px; --radius-sm: 12px; --radius-xs: 8px;
+      --nav-height: 64px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif; background: var(--bg);
+      color: var(--text); min-height: 100vh;
+      padding-bottom: calc(var(--nav-height) + 20px);
+      -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+    }
+
+    /* Banner */
+    .detail-hero { position: relative; width: 100%; height: 340px; overflow: hidden; }
+    .detail-hero img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: brightness(0.7);
+    }
+    .detail-hero::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+      height: 60%; background: linear-gradient(transparent, var(--bg));
+    }
+    .detail-top-bar {
+      position: absolute; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; z-index: 10;
+      background: linear-gradient(rgba(0,0,0,0.6), transparent);
+    }
+    .detail-top-bar button {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: rgba(255,255,255,0.12); border: none;
+      color: white; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(8px); transition: all 0.3s;
+    }
+    .detail-top-bar button:hover { background: rgba(255,255,255,0.25); }
+
+    /* Content Card */
+    .detail-body { padding: 0 16px; margin-top: -60px; position: relative; z-index: 5; }
+    .detail-card {
+      background: var(--bg-card); border-radius: var(--radius);
+      padding: 24px 20px; border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .detail-card h1 {
+      font-size: 22px; font-weight: 800; margin-bottom: 10px;
+      background: linear-gradient(135deg, #fff, #ccc);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .detail-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .detail-meta .tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--text-light); font-weight: 500;
+      background: var(--bg-surface); padding: 6px 12px;
+      border-radius: 20px; border: 1px solid var(--border);
+    }
+    .detail-meta .tag i { color: var(--primary); font-size: 10px; }
+
+    /* Watch Button */
+    .watch-btn-wrap { margin-bottom: 18px; }
+    .btn-watch {
+      display: flex; align-items: center; justify-content: center;
+      gap: 10px; width: 100%; padding: 14px; border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white; font-size: 15px; font-weight: 700; border: none;
+      cursor: pointer; text-decoration: none;
+      box-shadow: 0 4px 20px rgba(16,185,129,0.3);
+      transition: all 0.3s; font-family: 'Inter', sans-serif;
+    }
+    .btn-watch:hover { box-shadow: 0 6px 30px rgba(16,185,129,0.5); transform: translateY(-2px); }
+
+    /* Actions */
+    .detail-actions { display: flex; gap: 8px; margin-bottom: 20px; }
+    .detail-action-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      gap: 5px; padding: 14px 8px; border-radius: var(--radius-sm);
+      background: var(--bg-surface); border: 1px solid var(--border);
+      color: var(--text-light); cursor: pointer; transition: all 0.3s;
+      font-family: 'Inter', sans-serif;
+    }
+    .detail-action-btn i { font-size: 18px; color: var(--primary); }
+    .detail-action-btn span { font-size: 10px; font-weight: 600; }
+    .detail-action-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Synopsis */
+    .synopsis-section {
+      background: var(--bg-surface); border-radius: var(--radius-sm);
+      padding: 16px; border: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .synopsis-section h3 {
+      font-size: 14px; font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .synopsis-section h3 i { color: var(--primary); font-size: 13px; }
+    .synopsis-section p { font-size: 13px; line-height: 1.8; color: var(--text-light); }
+
+    /* Related section */
+    .related-section { margin-top: 24px; padding: 0 16px 20px; }
+    .section-title {
+      font-size: 16px; font-weight: 700; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title i { color: var(--primary); }
+    .movie-scroll-row {
+      display: flex; gap: 12px; overflow-x: auto;
+      padding-bottom: 8px; scrollbar-width: none;
+      margin: 0 -16px; padding-left: 16px; padding-right: 16px;
+    }
+    .movie-scroll-row::-webkit-scrollbar { display: none; }
+    .scroll-card {
+      flex-shrink: 0; width: 130px; cursor: pointer;
+      text-decoration: none; color: inherit; transition: transform 0.3s;
+    }
+    .scroll-card:hover { transform: translateY(-4px); }
+    .scroll-card .poster {
+      width: 130px; height: 185px; border-radius: var(--radius-sm);
+      object-fit: cover; background: var(--bg-card); border: 1px solid var(--border);
+    }
+    .scroll-card .sc-info { padding: 8px 2px 0; }
+    .scroll-card .sc-info h5 {
+      font-size: 12px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .scroll-card .sc-info .sc-meta {
+      font-size: 10px; color: var(--text-muted); margin-top: 3px;
+      display: flex; gap: 6px;
+    }
+    .scroll-card .sc-info .sc-meta .star { color: #F59E0B; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: var(--nav-height); background: var(--bg-surface);
+      display: flex; justify-content: space-around; align-items: center;
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.5);
+      z-index: 100; border-top: 1px solid var(--border);
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 4px; text-decoration: none; color: var(--text-muted);
+      font-size: 10px; font-weight: 600; padding: 8px 16px;
+      transition: all 0.3s; position: relative;
+    }
+    .nav-item i { font-size: 20px; }
+    .nav-item.active { color: var(--primary); }
+    .nav-item.active::before {
+      content: ''; position: absolute; top: -1px;
+      width: 28px; height: 3px; background: var(--primary);
+      border-radius: 0 0 4px 4px;
+    }
+
+    @media (min-width: 768px) {
+      body { max-width: 800px; margin: 0 auto; }
+      .bottom-nav { max-width: 800px; left: 50%; transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero Banner -->
+  <div class="detail-hero">
+    <img id="detailBanner" src="" alt="Movie Banner"
+      onerror="this.src='https://via.placeholder.com/800x400/10B981/FFFFFF?text=MovieHub'">
+    <div class="detail-top-bar">
+      <button onclick="history.back()" aria-label="Go Back"><i class="fas fa-arrow-left"></i></button>
+      <button onclick="shareDetail()" aria-label="Share"><i class="fas fa-share-alt"></i></button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="detail-body">
+    <div class="detail-card">
+      <h1 id="detailTitle">Loading...</h1>
+      <div class="detail-meta" id="detailMeta"></div>
+
+      <div class="watch-btn-wrap" id="playBtnWrap" style="display:none;">
+        <a id="watchBtn" href="#" class="btn-watch">
+          <i class="fas fa-play"></i> Watch Now
+        </a>
+      </div>
+
+      <div class="detail-actions">
+        <button class="detail-action-btn" onclick="toggleDetailLike(this)">
+          <i class="far fa-heart"></i><span>Favorite</span>
+        </button>
+        <button class="detail-action-btn" onclick="shareDetail()">
+          <i class="fas fa-share-alt"></i><span>Share</span>
+        </button>
+        <button class="detail-action-btn" onclick="history.back()">
+          <i class="fas fa-arrow-left"></i><span>Back</span>
+        </button>
+      </div>
+
+      <div class="synopsis-section">
+        <h3><i class="fas fa-align-left"></i> Synopsis</h3>
+        <p id="detailDesc">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Movies -->
+  <div class="related-section">
+    <div class="section-title"><i class="fas fa-fire"></i> More Movies</div>
+    <div class="movie-scroll-row" id="relatedMovies"></div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <a href="index.html" class="nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="#" class="nav-item active"><i class="fas fa-info-circle"></i><span>Details</span></a>
+    <a href="admin.html" class="nav-item"><i class="fas fa-user-shield"></i><span>Admin</span></a>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/movie-detail.js"></script>
+</body>
+</html>
